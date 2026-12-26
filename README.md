@@ -18,6 +18,11 @@
 | **的当て** | シューティング | <https://windom21-cpu.github.io/k-games/shoot/> |
 | **けとるす** | 落ちものパズル | <https://windom21-cpu.github.io/k-games/ketorus/> |
 | **カフェマージ** | 物理マージパズル | <https://windom21-cpu.github.io/k-games/cafe-merge/> |
+| **しろくろ** | オセロ | <https://windom21-cpu.github.io/k-games/shirokuro/> |
+| **サイコロ大戦争** | 陣地取り | <https://windom21-cpu.github.io/k-games/saikoro-wars/> |
+| **メジェドを救え!** | 誘導パズル | <https://windom21-cpu.github.io/k-games/Lemmings/> |
+| **ゆうとの花だん** | 育成・タイミング | <https://windom21-cpu.github.io/k-games/yuto-garden/> |
+| **スターマイマイ** | 育成レースシミュレーション | <https://windom21-cpu.github.io/k-games/star-maimai/> |
 
 DTT-mini は PC版/タブレット版の選択ページが入口になっています(自動判定で「★おすすめ」マーク付き)。
 
@@ -34,6 +39,12 @@ k-games/
 ├─ shoot/            ← 的当て
 ├─ ketorus/          ← けとるす
 ├─ cafe-merge/       ← カフェマージ
+├─ shirokuro/        ← しろくろ
+├─ saikoro-wars/     ← サイコロ大戦争
+├─ Lemmings/         ← メジェドを救え!
+├─ yuto-garden/      ← ゆうとの花だん
+├─ star-maimai/      ← スターマイマイ
+├─ _template/        ← 新作ゲーム追加用のひな形
 └─ 引き継ぎ書-*.md   ← サイト全体・各ゲームの仕様メモ
 ```
 

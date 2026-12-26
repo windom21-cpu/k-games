@@ -240,13 +240,15 @@ git push origin main
 
 ### git identity
 
-リポジトリのローカル `.git/config` に user.name / user.email を**設定していない**(意図的)。コミット時に `-c` で1回限り渡す:
+リポジトリのローカル `.git/config` に user.name / user.email を**設定していない**(意図的)。グローバル設定が未設定の環境では、コミット時に `-c` で1回限り渡す(設定済みなら通常の `git commit` でよい):
 
 ```bash
 git -c user.name='windom21-cpu' -c user.email='279377893+windom21-cpu@users.noreply.github.com' commit -m "..."
 ```
 
-永続的な `git config` 変更はしないこと。
+公開リポジトリのため、メールアドレスは必ず GitHub の非公開用アドレス(`...@users.noreply.github.com`)を使い、個人のアドレスは文書にもコミットにも含めないこと。
+
+リポジトリのローカル `git config` は変更しないこと。
 
 ### gh CLI
 
