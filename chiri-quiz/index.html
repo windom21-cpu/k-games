@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ちりクイズ — K-games</title>
-<meta name="description" content="4択の地理クイズ。世界の首都クイズ・国旗クイズ・日本の県庁所在地クイズ・都道府県の形クイズの4種類から選んで遊べます。PC/スマホ両対応。">
+<meta name="description" content="4択の地理クイズ。世界の首都クイズ・首都から国クイズ・国旗クイズ・日本の県庁所在地クイズ・都道府県の形クイズの5種類から選んで遊べます。PC/スマホ両対応。">
 <link rel="canonical" href="https://windom21-cpu.github.io/k-games/chiri-quiz/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ちりクイズ | K-games">
-<meta property="og:description" content="4択の地理クイズ。世界の首都・国旗・日本の県庁所在地・都道府県の形の4種類から選べます。">
+<meta property="og:description" content="4択の地理クイズ。世界の首都・首都から国・国旗・日本の県庁所在地・都道府県の形の5種類から選べます。">
 <meta property="og:url" content="https://windom21-cpu.github.io/k-games/chiri-quiz/">
 <meta property="og:site_name" content="K-games">
 <meta name="twitter:card" content="summary">
@@ -286,7 +286,7 @@
 
 <script>
 'use strict';
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const STORAGE_KEY = 'k-games.chiri-quiz.v1';
 
 /* =====================================================================
@@ -681,6 +681,23 @@ const PACKS = [
     footnote: '国連加盟193か国に、日本が国として承認しているバチカン・コソボ・クック諸島・ニウエを加えた197か国を収録しています。'
   },
   {
+    id: 'capital-world',
+    icon: '🏙️',
+    title: '首都から国クイズ',
+    desc: '首都の名前から国を当てる',
+    data: COUNTRIES,
+    prompt: 'この首都がある国は?',
+    question: it => ({ type: 'text', text: it.capital }),
+    answer: it => it.name,
+    label: it => it.capital,
+    note: it => it.note,
+    ranges: [
+      { id: 'major', label: '主要な国', filter: it => it.major },
+      { id: 'all', label: '全世界' }
+    ].concat(groupRanges(COUNTRY_GROUPS)),
+    footnote: '国連加盟193か国に、日本が国として承認しているバチカン・コソボ・クック諸島・ニウエを加えた197か国を収録しています。'
+  },
+  {
     id: 'world-flag',
     icon: '🚩',
     title: '国旗クイズ',
@@ -733,7 +750,7 @@ const PACKS = [
 ];
 
 const COUNT_OPTIONS = [10, 20, 0];   // 0 = はんい内の全部
-const LIMIT_OPTIONS = [10, 5, 0];    // 1問あたりの制限時間(秒)。0 = なし。先頭が初期値
+const LIMIT_OPTIONS = [7, 3, 0];    // 1問あたりの制限時間(秒)。0 = なし。先頭が初期値
 const TIMEOUT_LABEL = '時間切れ';
 
 /* =====================================================================
