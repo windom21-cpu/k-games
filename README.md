@@ -23,6 +23,7 @@
 | **メジェドを救え!** | 誘導パズル | <https://windom21-cpu.github.io/k-games/Lemmings/> |
 | **ゆうとの花だん** | 育成・タイミング | <https://windom21-cpu.github.io/k-games/yuto-garden/> |
 | **スターマイマイ** | 育成レースシミュレーション | <https://windom21-cpu.github.io/k-games/star-maimai/> |
+| **ちりクイズ** | 4択クイズ(地理) | <https://windom21-cpu.github.io/k-games/chiri-quiz/> |
 
 DTT-mini は PC版/タブレット版の選択ページが入口になっています(自動判定で「★おすすめ」マーク付き)。
 
@@ -44,6 +45,7 @@ k-games/
 ├─ Lemmings/         ← メジェドを救え!
 ├─ yuto-garden/      ← ゆうとの花だん
 ├─ star-maimai/      ← スターマイマイ
+├─ chiri-quiz/       ← ちりクイズ
 ├─ _template/        ← 新作ゲーム追加用のひな形
 └─ 引き継ぎ書-*.md   ← サイト全体・各ゲームの仕様メモ
 ```
@@ -65,3 +67,4 @@ k-games/
 個人趣味のミニゲーム集です。
 DTT-mini は 2007 年の Flash ゲーム *Desktop Tower Defense* を参考にした復刻版、
 ポピンズはセガのメダリンクシリーズ「マジカルポピンズ」を参考にしたオマージュです。
+ちりクイズの都道府県の輪郭は [Natural Earth](https://www.naturalearthdata.com/)(パブリックドメイン)の地図データから作成しています。
