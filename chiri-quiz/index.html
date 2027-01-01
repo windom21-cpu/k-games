@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ちりクイズ — K-games</title>
-<meta name="description" content="4択の地理クイズ。世界の首都クイズ・日本の県庁所在地クイズ・都道府県の形クイズの3種類から選んで遊べます。PC/スマホ両対応。">
+<meta name="description" content="4択の地理クイズ。世界の首都クイズ・国旗クイズ・日本の県庁所在地クイズ・都道府県の形クイズの4種類から選んで遊べます。PC/スマホ両対応。">
 <link rel="canonical" href="https://windom21-cpu.github.io/k-games/chiri-quiz/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ちりクイズ | K-games">
-<meta property="og:description" content="4択の地理クイズ。世界の首都・日本の県庁所在地・都道府県の形の3種類から選べます。">
+<meta property="og:description" content="4択の地理クイズ。世界の首都・国旗・日本の県庁所在地・都道府県の形の4種類から選べます。">
 <meta property="og:url" content="https://windom21-cpu.github.io/k-games/chiri-quiz/">
 <meta property="og:site_name" content="K-games">
 <meta name="twitter:card" content="summary">
@@ -161,6 +161,9 @@
   .qtext.long { font-size: 24px; }
   .qshape { width: min(62vw, 250px); height: min(62vw, 250px); margin: 0 auto; display: block; }
   .qshape path, .mini path { fill: var(--shape); stroke: var(--shape); stroke-width: 4; stroke-linejoin: round; }
+  .qflag-box { height: 170px; display: flex; align-items: center; justify-content: center; }
+  .qflag { max-width: 100%; max-height: 160px; width: auto; height: auto; filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.45)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.12)); }
+  .qflag-error { color: var(--muted); font-size: 14px; }
   .choices { display: grid; grid-template-columns: 1fr; gap: 10px; }
   .choice {
     display: flex; align-items: center; gap: 12px;
@@ -201,6 +204,7 @@
   .miss .ma { flex: 1; overflow-wrap: anywhere; font-weight: 600; }
   .miss .ma small { display: block; font-weight: 400; font-size: 13px; color: var(--ng); text-decoration: line-through; }
   .mini { width: 44px; height: 44px; flex-shrink: 0; }
+  .mini-flag { width: 48px; height: 34px; flex-shrink: 0; object-fit: contain; filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.45)); }
   #btn-retry-miss { margin-bottom: 6px; }
 </style>
 </head>
@@ -282,7 +286,7 @@
 
 <script>
 'use strict';
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const STORAGE_KEY = 'k-games.chiri-quiz.v1';
 
 /* =====================================================================
@@ -643,11 +647,12 @@ const PREFS = parseRows(`
  *     data      … 出題もとになるデータの配列
  *     prompt    … 問題文
  *     question  … 1件のデータから「問題として見せるもの」を作る
- *                   { type: 'text', text }  または  { type: 'shape', path }
+ *                   { type: 'text', text } / { type: 'shape', path } / { type: 'image', src }
  *     answer    … 1件のデータから「選択肢に出す文字」を作る(正解・はずれ共通)
  *     label     … 結果画面の「まちがえた問題」に出す短い名前
  *     note      … 答えたあとに出す補足(なければ空文字)
  *     ranges    … 出題はんい。filter を省くと全件
+ *     avoid     … (省略可)見分けがつかないものの組。正解と同じ組のものは選択肢に出さない
  *     footnote  … 設定画面の下に出す注記
  *   例: 「首都 → 国」の逆向きクイズは、question と answer を入れ替えた
  *       パックを1件足すだけで作れる。
@@ -674,6 +679,25 @@ const PACKS = [
       { id: 'all', label: '全世界' }
     ].concat(groupRanges(COUNTRY_GROUPS)),
     footnote: '国連加盟193か国に、日本が国として承認しているバチカン・コソボ・クック諸島・ニウエを加えた197か国を収録しています。'
+  },
+  {
+    id: 'world-flag',
+    icon: '🚩',
+    title: '国旗クイズ',
+    desc: '国旗から国を当てる',
+    data: COUNTRIES,
+    prompt: 'この国旗の国は?',
+    question: it => ({ type: 'image', src: 'flags/' + it.id.toLowerCase() + '.svg' }),
+    answer: it => it.name,
+    label: it => it.name,
+    note: () => '',
+    ranges: [
+      { id: 'major', label: '主要な国', filter: it => it.major },
+      { id: 'all', label: '全世界' }
+    ].concat(groupRanges(COUNTRY_GROUPS)),
+    // 色の濃さや縦横比しかちがわない国旗どうしは、同じ問題の選択肢にならべない
+    avoid: [['TD', 'RO'], ['ID', 'MC']],
+    footnote: '国連加盟193か国と、バチカン・コソボ・クック諸島・ニウエの197か国を収録しています。国旗は実際の縦横比で表示しています。国旗の画像: Wikimedia Commons(hampusborgos/country-flags より)'
   },
   {
     id: 'pref-capital',
@@ -740,9 +764,11 @@ function buildChoices(pack, item, pool) {
   const correct = pack.answer(item);
   const used = new Set([correct]);
   const wrong = [];
+  const avoidSet = (pack.avoid || []).find(ids => ids.includes(item.id)) || [];
   const take = (list, upTo) => {
     for (const it of shuffle(list)) {
       if (wrong.length >= upTo) break;
+      if (it !== item && avoidSet.includes(it.id)) continue;
       const a = pack.answer(it);
       if (!used.has(a)) { used.add(a); wrong.push(a); }
     }
@@ -925,8 +951,31 @@ function showQuestion() {
   const q = pack.question(item);
   const body = $('q-body');
   body.replaceChildren();
+  let waitImage = false;
   if (q.type === 'shape') {
     body.appendChild(shapeSvg(q.path, 'qshape'));
+  } else if (q.type === 'image') {
+    // 画像は読みこみが終わってから制限時間を動かす
+    waitImage = true;
+    const idx = S.idx, items = S.items;
+    const isCurrent = () => S.items === items && S.idx === idx && !S.answered && !$('scr-quiz').hidden;
+    const boxEl = el('div', 'qflag-box');
+    const img = el('img', 'qflag');
+    img.alt = '';
+    img.addEventListener('load', () => { if (isCurrent()) startTimer(); });
+    img.addEventListener('error', () => {
+      boxEl.replaceChildren();
+      boxEl.appendChild(el('div', 'qflag-error', '画像を読みこめませんでした(この問題は時間制限なし)'));
+    });
+    img.src = q.src;
+    boxEl.appendChild(img);
+    body.appendChild(boxEl);
+    // つぎの問題の画像を先に読みこんでおく
+    const nextItem = S.items[S.idx + 1];
+    if (nextItem && typeof Image !== 'undefined') {
+      const nq = pack.question(nextItem);
+      if (nq.type === 'image') { new Image().src = nq.src; }
+    }
   } else {
     body.appendChild(el('div', 'qtext' + (q.text.length > 9 ? ' long' : ''), q.text));
   }
@@ -947,7 +996,10 @@ function showQuestion() {
   fb.textContent = ''; fb.className = 'feedback';
   $('note').textContent = '';
   $('btn-next').hidden = true;
-  startTimer();
+  stopTimer();
+  $('timer').hidden = !S.limit;
+  if (S.limit) resetTimerView();
+  if (!waitImage) startTimer();
 }
 
 // ---- 制限時間 ----
@@ -969,6 +1021,14 @@ function startTimer() {
   };
   draw();
   S.tick = setInterval(draw, 100);
+}
+
+// 動きだす前の表示(満タン)
+function resetTimerView() {
+  $('t-bar').style.width = '100%';
+  $('t-bar').className = '';
+  $('t-sec').textContent = S.limit;
+  $('t-sec').className = 'tsec';
 }
 
 function stopTimer() {
@@ -1062,6 +1122,12 @@ function showResult() {
     const row = el('div', 'miss');
     const q = pack.question(m.item);
     if (q.type === 'shape') row.appendChild(shapeSvg(q.path, 'mini'));
+    else if (q.type === 'image') {
+      const img = el('img', 'mini-flag');
+      img.alt = '';
+      img.src = q.src;
+      row.appendChild(img);
+    }
     else row.appendChild(el('span', 'mq', pack.label(m.item)));
     const a = el('span', 'ma', pack.answer(m.item));
     a.appendChild(el('small', '', m.chosen));

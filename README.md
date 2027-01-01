@@ -68,3 +68,4 @@ k-games/
 DTT-mini は 2007 年の Flash ゲーム *Desktop Tower Defense* を参考にした復刻版、
 ポピンズはセガのメダリンクシリーズ「マジカルポピンズ」を参考にしたオマージュです。
 ちりクイズの都道府県の輪郭は [Natural Earth](https://www.naturalearthdata.com/)(パブリックドメイン)の地図データから作成しています。
+ちりクイズの国旗画像(`chiri-quiz/flags/`)は [hampusborgos/country-flags](https://github.com/hampusborgos/country-flags) のもので、元は Wikimedia Commons の画像です。
