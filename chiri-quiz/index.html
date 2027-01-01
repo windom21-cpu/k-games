@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ちりクイズ — K-games</title>
-<meta name="description" content="4択の地理クイズ。世界の首都クイズ・国名が一瞬だけ流れるフラッシュ首都クイズ・首都から国クイズ・国旗クイズ・日本の県庁所在地クイズ・都道府県の形クイズの6種類から選んで遊べます。PC/スマホ両対応。">
+<meta name="description" content="4択の地理クイズ。世界の首都クイズ・国名が一瞬で通りすぎるフラッシュ首都クイズ・首都から国クイズ・国旗クイズ・日本の県庁所在地クイズ・都道府県の形クイズの6種類から選んで遊べます。PC/スマホ両対応。">
 <link rel="canonical" href="https://windom21-cpu.github.io/k-games/chiri-quiz/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ちりクイズ | K-games">
@@ -161,24 +161,32 @@
   .qtext.long { font-size: 24px; }
   .qshape { width: min(62vw, 250px); height: min(62vw, 250px); margin: 0 auto; display: block; }
   .qshape path, .mini path { fill: var(--shape); stroke: var(--shape); stroke-width: 4; stroke-linejoin: round; }
-  .qflash-box { position: relative; height: 86px; overflow: hidden; margin: 0 -16px; }
+  .qflash-box { position: relative; height: 150px; overflow: hidden; margin: 0 -16px; }
   .qflash {
     position: absolute; left: 0; top: 0; width: 100%; height: 100%;
     display: flex; align-items: center;
     white-space: nowrap; font-size: 32px; font-weight: 700; letter-spacing: -0.01em;
-    transform: translateX(100%);
-    animation: flash-move 0.6s linear both;
+    animation: 0.4s linear both;
     will-change: transform;
   }
-  @keyframes flash-move {
-    from { transform: translateX(100%); }
-    to { transform: translateX(-150%); }
-  }
+  /* どこから来るかは問題ごとにランダム(from-◯◯ = 出てくる側) */
+  .qflash.from-right { transform: translateX(100%); animation-name: flash-from-right; }
+  .qflash.from-left { justify-content: flex-end; transform: translateX(-100%); animation-name: flash-from-left; }
+  .qflash.from-top, .qflash.from-bottom { justify-content: center; }
+  .qflash.from-top { transform: translateY(-100%); animation-name: flash-from-top; }
+  .qflash.from-bottom { transform: translateY(100%); animation-name: flash-from-bottom; }
+  /* 縦に流すときは、長い名前が横にはみ出さないよう小さくする */
+  .qflash.from-top.long, .qflash.from-bottom.long { font-size: 20px; }
+  @keyframes flash-from-right { from { transform: translateX(100%); } to { transform: translateX(-150%); } }
+  @keyframes flash-from-left { from { transform: translateX(-100%); } to { transform: translateX(150%); } }
+  @keyframes flash-from-top { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+  @keyframes flash-from-bottom { from { transform: translateY(100%); } to { transform: translateY(-100%); } }
   /* 「視差効果を減らす」設定の端末では、流さずに同じ時間だけ表示する */
   @media (prefers-reduced-motion: reduce) {
-    .qflash { justify-content: center; transform: none; animation-name: flash-still; animation-timing-function: step-end; }
+    .qflash-box > .qflash.qflash { justify-content: center; transform: none; animation-name: flash-still; animation-timing-function: step-end; }
     @keyframes flash-still { from { opacity: 1; } 50% { opacity: 0; } to { opacity: 0; } }
   }
+  .qtext.tall { min-height: 150px; }
   .qtext.hidden-q { color: var(--faint); font-weight: 400; }
   .qflag-box { height: 170px; display: flex; align-items: center; justify-content: center; }
   .qflag { max-width: 100%; max-height: 160px; width: auto; height: auto; filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.45)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.12)); }
@@ -305,7 +313,7 @@
 
 <script>
 'use strict';
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const STORAGE_KEY = 'k-games.chiri-quiz.v1';
 
 /* =====================================================================
@@ -667,7 +675,7 @@ const PREFS = parseRows(`
  *     prompt    … 問題文
  *     question  … 1件のデータから「問題として見せるもの」を作る
  *                   { type: 'text', text } / { type: 'shape', path } / { type: 'image', src }
- *                   { type: 'flash', text } … 文字が一瞬だけ右から左へ流れる
+ *                   { type: 'flash', text } … 文字が上下左右のどこかから一瞬で通りすぎる
  *     answer    … 1件のデータから「選択肢に出す文字」を作る(正解・はずれ共通)
  *     label     … 結果画面の「まちがえた問題」に出す短い名前
  *     note      … 答えたあとに出す補足(なければ空文字)
@@ -704,9 +712,9 @@ const PACKS = [
     id: 'world-capital-flash',
     icon: '⚡️',
     title: 'フラッシュ首都クイズ',
-    desc: '一瞬だけ流れる国名を見て、首都を当てる',
+    desc: '一瞬で通りすぎる国名を見て、首都を当てる',
     data: COUNTRIES,
-    prompt: '流れる国名を見て、首都を当てよう',
+    prompt: '通りすぎる国名を見て、首都を当てよう',
     question: it => ({ type: 'flash', text: it.name }),
     answer: it => it.capital,
     label: it => it.name,
@@ -715,7 +723,7 @@ const PACKS = [
       { id: 'major', label: '主要な国', filter: it => it.major },
       { id: 'all', label: '全世界' }
     ].concat(groupRanges(COUNTRY_GROUPS)),
-    footnote: '国名は1回だけ、右から左へ一瞬で流れます。制限時間は国名が流れおわってから動きます。答えると国名が表示されます。'
+    footnote: '国名は1回だけ、上下左右のどこかから一瞬で通りすぎます。どこから来るかは問題ごとに変わります。制限時間は国名が通りすぎてから動きます。答えると国名が表示されます。'
   },
   {
     id: 'capital-world',
@@ -790,7 +798,8 @@ const COUNT_OPTIONS = [10, 20, 0];   // 0 = はんい内の全部
 const LIMIT_OPTIONS = [7, 3, 0];    // 1問あたりの制限時間(秒)。0 = なし。先頭が初期値
 const TIMEOUT_LABEL = '時間切れ';
 const FLASH_DELAY_MS = 700;          // フラッシュ: 問題が出てから文字が流れだすまでの間
-const FLASH_MS = 600;                // フラッシュ: 文字が右から左へ流れきるまでの時間(小さいほど速い)
+const FLASH_MS = 400;               // フラッシュ: 文字が通りすぎるまでの時間(小さいほど速い)
+const FLASH_DIRECTIONS = ['right', 'left', 'top', 'bottom'];   // フラッシュ: 文字が出てくる側(問題ごとにランダム)
 
 /* =====================================================================
  * 出題ロジック(画面に依存しない部分)
@@ -1014,11 +1023,12 @@ function showQuestion() {
   clearTimeout(S.flashTimer);
   S.onAnswer = null;
   if (q.type === 'flash') {
-    // 少し間をおいて文字を1回だけ流し、流れおわってから制限時間を動かす
+    // 少し間をおいて、上下左右のどこかから文字を1回だけ流し、流れおわってから制限時間を動かす
     waitImage = true;
     const idx = S.idx, items = S.items;
     const boxEl = el('div', 'qflash-box');
-    const moving = el('div', 'qflash', q.text);
+    const from = FLASH_DIRECTIONS[Math.floor(Math.random() * FLASH_DIRECTIONS.length)];
+    const moving = el('div', 'qflash from-' + from + (q.text.length > 9 ? ' long' : ''), q.text);
     moving.style.animationDelay = FLASH_DELAY_MS + 'ms';
     moving.style.animationDuration = FLASH_MS + 'ms';
     boxEl.appendChild(moving);
@@ -1029,13 +1039,13 @@ function showQuestion() {
     };
     S.flashTimer = setTimeout(() => {
       if (S.items !== items || S.idx !== idx || S.answered || $('scr-quiz').hidden) return;
-      showStatic('?', 'qtext hidden-q');
+      showStatic('?', 'qtext tall hidden-q');
       startTimer();
     }, FLASH_DELAY_MS + FLASH_MS);
     // 答えたら国名を見せる(流れている途中で答えたときも)
     S.onAnswer = () => {
       clearTimeout(S.flashTimer);
-      showStatic(q.text, 'qtext' + (q.text.length > 9 ? ' long' : ''));
+      showStatic(q.text, 'qtext tall' + (q.text.length > 9 ? ' long' : ''));
     };
   } else if (q.type === 'shape') {
     body.appendChild(shapeSvg(q.path, 'qshape'));
